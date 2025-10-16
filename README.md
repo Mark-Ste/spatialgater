@@ -1,5 +1,5 @@
 
-<img src="man/figures/spatialgater_hex.png" align="right" width="100">
+<img src="man/figures/spatialgater_hex.png" align="right" width="110">
 
 # spatialgater
 
@@ -25,7 +25,7 @@ exported as CSV and/or written back as **logical gate columns** in
 remotes::install_github("Mark-Ste/spatialgater")
 ```
 
-### System requirements for {sf}
+### System requirements for `sf`
 
 `spatialgater` imports `sf`, which needs GDAL/GEOS/PROJ on your system.
 
@@ -110,5 +110,7 @@ If you use `spatialgater`, please cite the GitHub repository:
 ## Authors
 
 [Markus Steiner](https://github.com/Mark-Ste) mark.steiner ‘at’
-ext.salk.at [Stephan Drothler](https://github.com/sDrothler-SALK)
-s.drothler ‘at’ ext.salk.at
+ext.salk.at
+
+[Stephan Drothler](https://github.com/sDrothler-SALK) s.drothler ‘at’
+ext.salk.at
