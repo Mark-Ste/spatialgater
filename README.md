@@ -1,51 +1,114 @@
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<img src="man/figures/spatialgater_hex.png" align="right" width="100">
 
 # spatialgater
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+[![License:
+GPL-3](https://img.shields.io/badge/License-GPL--3-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
-The goal of spatialgater is to …
+`spatialgater` is a Shiny app for gating cells from
+[`SpatialExperiment`](https://bioconductor.org/packages/SpatialExperiment)
+objects by interactively drawing polygons. Selected cells can be
+exported as CSV and/or written back as **logical gate columns** in
+`colData(spe)` (add-only) per `(sample_id, cell_id)`.
 
 ## Installation
 
-You can install the development version of spatialgater like so:
-
 ``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+# install.packages("remotes")
+remotes::install_github("Mark-Ste/spatialgater")
 ```
 
-## Example
+### System requirements for {sf}
 
-This is a basic example which shows you how to solve a common problem:
+`spatialgater` imports `sf`, which needs GDAL/GEOS/PROJ on your system.
+
+- **Ubuntu/Debian**
+
+  ``` bash
+  sudo apt update
+  sudo apt install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev
+  ```
+
+- **macOS (Homebrew)**
+
+  ``` bash
+  brew install gdal proj geos
+  ```
+
+- **Windows**: prebuilt binaries typically work; see the `sf` README if
+  not.
+
+Other runtime imports: `SpatialExperiment`, `leaflet`, `leaflet.extras`,
+`htmlwidgets`, `S4Vectors`, `SummarizedExperiment`, `shiny`, `magrittr`.
+
+## Quick start (with bundled test data)
 
 ``` r
 library(spatialgater)
-## basic example code
+
+# Load the example dataset shipped with the package
+data(spatialgater_test)
+
+Launch the app (uncomment to run interactively)
+spatialgater(
+  spatialgater_test,
+  cell_id    = "ObjectNumber",
+  color_by   = "celltype",
+  sample_id  = "sample_id"
+  )
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`?
-You can include R chunks like so:
+**Workflow:** 1. Select a sample. 2. Draw one or more polygons. 3. Enter
+the **Gate Name**. 4. Click **Export IDs to spe** → sets
+`colData(spe)$<gate>` to `TRUE` for selected cells in the current sample
+(add-only). 5. **Download CSV** exports the current selection. 6.
+**Clear gates** removes drawn polygons for the active sample (it does
+not undo prior exports). 7. On app close, the updated `spe` is assigned
+back to the same variable (if `auto_write_back = TRUE`).
+
+## Custom export (optional)
+
+Provide `on_export` to handle selection yourself (e.g., log to a file)
+and disable automatic write-back:
 
 ``` r
-summary(cars)
-#>      speed           dist       
-#>  Min.   : 4.0   Min.   :  2.00  
-#>  1st Qu.:12.0   1st Qu.: 26.00  
-#>  Median :15.0   Median : 36.00  
-#>  Mean   :15.4   Mean   : 42.98  
-#>  3rd Qu.:19.0   3rd Qu.: 56.00  
-#>  Max.   :25.0   Max.   :120.00
+spatialgater(
+  spatialgater_test,
+  cell_id    = "ObjectNumber",
+  color_by   = "celltype",
+  sample_id  = "sample_id",
+  auto_write_back = FALSE,
+  on_export = function(ids, gate_name, sample_value) {
+    entry <- data.frame(sample = sample_value, gate = gate_name, n = length(ids))
+    fn <- "gating_log.csv"
+    if (file.exists(fn)) {
+      write.table(entry, fn, sep = ",", col.names = FALSE, row.names = FALSE, append = TRUE)
+    } else {
+    write.csv(entry, fn, row.names = FALSE)
+    }
+  }
+)
 ```
 
-You’ll still need to render `README.Rmd` regularly, to keep `README.md`
-up-to-date. `devtools::build_readme()` is handy for this.
+## Contributing
 
-You can also embed plots, for example:
+Issues and suggestions welcome! Please open issue
+<https://github.com/Mark-Ste/spatialgater/issues>
 
-<img src="man/figures/README-pressure-1.png" width="100%" />
+## Citation
 
-In that case, don’t forget to commit and push the resulting figure
-files, so they display on GitHub and CRAN.
+If you use `spatialgater`, please cite the GitHub repository:  
+<https://github.com/Mark-Ste/spatialgater>
+
+## Authors
+
+[Markus Steiner](https://github.com/Mark-Ste) mark.steiner ‘at’
+ext.salk.at [Stephan Drothler](https://github.com/sDrothler-SALK)
+s.drothler ‘at’ ext.salk.at
