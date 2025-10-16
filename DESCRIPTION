@@ -1,0 +1,29 @@
+Package: spatialgater
+Title: Interactive Polygon Gating for SpatialExperiment Objects
+Version: 0.0.0.9000
+Date: 2025-10-14
+Authors@R: c(
+    person("Markus", "Steiner", email = "mark.steiner@ext.salk.at", role = c("aut", "cre"), comment = c(ORCID="0000-0003-4424-6347")),
+    person("Stephan", "Drothler", email = "s.drothler@ext.salk.at", role = c("aut"), comment = c(ORCID="0000-0001-8187-5180"))
+    )
+Description: Launch a Shiny app to draw polygon gates over coordinates of 'SpatialExperiment' objects and add logical gate columns to 'colData'.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.3)
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+URL: https://github.com/Mark-Ste/spatialgater
+BugReports: https://github.com/Mark-Ste/issues
+SystemRequirements: GDAL (>= 2.0.0), GEOS (>= 3.4.0), PROJ (>= 4.8.0)
+Imports: 
+    htmlwidgets,
+    leaflet,
+    leaflet.extras,
+    magrittr,
+    S4Vectors,
+    sf,
+    shiny,
+    SpatialExperiment,
+    SummarizedExperiment,
+    utils
+LazyData: true
