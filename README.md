@@ -7,10 +7,11 @@
 
 [![R-CMD-check](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml)
 [![Lifecycle:
-maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+experimental](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![License:
 GPL-3](https://img.shields.io/badge/License-GPL--3-blue.svg)](LICENSE.md)
-
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 `spatialgater` is a Shiny app for gating cells from
