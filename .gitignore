@@ -6,3 +6,4 @@
 .quarto
 .Renviron
 inst/doc
+data-raw/

@@ -1,5 +1,5 @@
 
-<img src="man/figures/spatialgater_hex.png" align="right" width="110">
+<img src="man/figures/spatialgater_hex.png" align="right" width="110"/>
 
 # spatialgater
 
@@ -10,6 +10,7 @@
 maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![License:
 GPL-3](https://img.shields.io/badge/License-GPL--3-blue.svg)](LICENSE.md)
+
 <!-- badges: end -->
 
 `spatialgater` is a Shiny app for gating cells from
@@ -48,15 +49,15 @@ remotes::install_github("Mark-Ste/spatialgater")
 Other runtime imports: `SpatialExperiment`, `leaflet`, `leaflet.extras`,
 `htmlwidgets`, `S4Vectors`, `SummarizedExperiment`, `shiny`, `magrittr`.
 
-## Quick start (with bundled test data)
+## Quick start
 
 ``` r
 library(spatialgater)
 
-# Load the example dataset shipped with the package
+# Load the test dataset shipped with the package
 data(spatialgater_test)
 
-Launch the app (uncomment to run interactively)
+# Launch the app
 spatialgater(
   spatialgater_test,
   cell_id    = "ObjectNumber",
@@ -65,18 +66,22 @@ spatialgater(
   )
 ```
 
-**Workflow:** 1. Select a sample. 2. Draw one or more polygons. 3. Enter
-the **Gate Name**. 4. Click **Export IDs to spe** → sets
-`colData(spe)$<gate>` to `TRUE` for selected cells in the current sample
-(add-only). 5. **Download CSV** exports the current selection. 6.
-**Clear gates** removes drawn polygons for the active sample (it does
-not undo prior exports). 7. On app close, the updated `spe` is assigned
-back to the same variable (if `auto_write_back = TRUE`).
+**Workflow:**  
+1. Select a sample.  
+2. Draw one or more polygons.  
+3. Enter custom **Gate Name**.  
+4. **Export IDs to spe** sets `colData(spe)$<gate>` to `TRUE` for
+selected cells in the current sample (add-only).  
+5. **Download CSV** exports the current selection.  
+6. **Clear gates** removes drawn polygons for the active sample (it does
+not undo prior exports).  
+7. On app close, the updated `spe` is assigned back (if
+`auto_write_back = TRUE`).
 
-## Custom export (optional)
+### Custom export
 
-Provide `on_export` to handle selection yourself (e.g., log to a file)
-and disable automatic write-back:
+Provide `on_export` (optional) to handle export yourself and disable
+automatic write-back to `spe`:
 
 ``` r
 spatialgater(
@@ -104,13 +109,12 @@ Issues and suggestions welcome! Please open issue
 
 ## Citation
 
-If you use `spatialgater`, please cite the GitHub repository:  
+If you use `spatialgater`, please cite the GitHub repository:
 <https://github.com/Mark-Ste/spatialgater>
 
 ## Authors
 
 [Markus Steiner](https://github.com/Mark-Ste) mark.steiner ‘at’
-ext.salk.at
-
+ext.salk.at  
 [Stephan Drothler](https://github.com/sDrothler-SALK) s.drothler ‘at’
 ext.salk.at
