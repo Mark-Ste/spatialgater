@@ -6,12 +6,11 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Mark-Ste/spatialgater/actions/workflows/R-CMD-check.yaml)
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 [![License:
 GPL-3](https://img.shields.io/badge/License-GPL--3-blue.svg)](LICENSE.md)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+
 <!-- badges: end -->
 
 `spatialgater` is a Shiny app for gating cells from
@@ -19,6 +18,8 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 objects by interactively drawing polygons. Selected cells can be
 exported as CSV and/or written back as **logical gate columns** in
 `colData(spe)` (add-only) per `(sample_id, cell_id)`.
+
+<img src="man/figures/sg_overview.png" align="center"/>
 
 ## Installation
 
@@ -69,15 +70,25 @@ spatialgater(
 
 **Workflow:**  
 1. Select a sample.  
-2. Draw one or more polygons.  
-3. Enter custom **Gate Name**.  
-4. **Export IDs to spe** sets `colData(spe)$<gate>` to `TRUE` for
-selected cells in the current sample (add-only).  
-5. **Download CSV** exports the current selection.  
-6. **Clear gates** removes drawn polygons for the active sample (it does
-not undo prior exports).  
-7. On app close, the updated `spe` is assigned back (if
-`auto_write_back = TRUE`).
+<img src="man/figures/sg_selectsample.png" align="left"/>
+<br clear="all" />
+
+2.  Draw one or more polygons.  
+    <img src="man/figures/sg_drawpoly.png" align="left"/>
+    <br clear="all" />
+
+3.  Enter custom **Gated tissue region name**.  
+
+4.  **Export IDs to spe** sets `colData(spe)$<gate>` to `TRUE` for
+    selected cells in the current sample (add-only).  
+
+5.  **Download CSV** exports the current selection.  
+
+6.  **Clear gates** removes drawn polygons for the active sample (it
+    does not undo prior exports).  
+
+7.  On app close, the updated `spe` is assigned back (if
+    `auto_write_back = TRUE`).
 
 ### Custom export
 
