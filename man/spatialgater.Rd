@@ -22,7 +22,7 @@ spatialgater(
 
 \item{sample_id}{Character scalar. Name of the \code{colData(spe)} column that identifies samples. Default: \code{"sample_id"}.}
 
-\item{on_export}{\code{NULL} (default) or a function with signature \code{function(ids, gate_name, sample_value) { ... }}, where \code{ids} is a character vector of selected cell IDs, \code{gate_name} is the text entered in the UI, and \code{sample_value} is the
+\item{on_export}{\code{NULL} (default) or a function with signature \code{function(ids, gate_name, sample_value) {...}}, where \code{ids} is a character vector of selected cell IDs, \code{gate_name} is the text entered in the UI, and \code{sample_value} is the
 currently selected sample. If non-\code{NULL}, the built-in writer is \strong{not} called.}
 
 \item{auto_write_back}{Logical. If \code{TRUE} (default), the modified \code{spe} object is assigned back to the same variable on app exit.}
@@ -41,7 +41,6 @@ columns} in \code{colData(spe)} (add-only) per \verb{(sample_id, cell_id)}.
 \item \strong{Add-only}: exporting sets \verb{colData(spe)$<gate>} to \code{TRUE} for the selected cells in the selected sample. It never sets previously \code{TRUE} values back to \code{FALSE}.
 \item \strong{Clearing polygons}: the UI “Clear gates” button removes the currently selected cell IDs and resets the live selection for the active sample. It does \strong{not} undo any prior exports.
 \item \strong{CSV export}: the “Download CSV” button saves the current selection (union of polygons).
-#'
 }
 }
 \section{Defaults}{

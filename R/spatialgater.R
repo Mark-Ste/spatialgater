@@ -16,7 +16,7 @@
 #' @param cell_id Character scalar. Name of the `colData(spe)` column containing cell IDs. Default: `"ObjectNumber"`.
 #' @param color_by Character scalar. Name of the `colData(spe)` column used to color cell centers. Default: `"celltype"`. Supply a palette at `metadata(spe)$color_vectors$celltype` (named vector of hex colors).
 #' @param sample_id Character scalar. Name of the `colData(spe)` column that identifies samples. Default: `"sample_id"`.
-#' @param on_export `NULL` (default) or a function with signature `function(ids, gate_name, sample_value) { ... }`, where `ids` is a character vector of selected cell IDs, `gate_name` is the text entered in the UI, and `sample_value` is the
+#' @param on_export `NULL` (default) or a function with signature `function(ids, gate_name, sample_value) {...}`, where `ids` is a character vector of selected cell IDs, `gate_name` is the text entered in the UI, and `sample_value` is the
 #'   currently selected sample. If non-`NULL`, the built-in writer is **not** called.
 #' @param auto_write_back Logical. If `TRUE` (default), the modified `spe` object is assigned back to the same variable on app exit.
 #'
@@ -24,7 +24,7 @@
 #' - **Add-only**: exporting sets `colData(spe)$<gate>` to `TRUE` for the selected cells in the selected sample. It never sets previously `TRUE` values back to `FALSE`.
 #' - **Clearing polygons**: the UI “Clear gates” button removes the currently selected cell IDs and resets the live selection for the active sample. It does **not** undo any prior exports.
 #' - **CSV export**: the “Download CSV” button saves the current selection (union of polygons).
-#'#'
+#'
 #' @return Invisibly returns a `shiny.appobj`.
 #'
 #' @examplesIf interactive()
