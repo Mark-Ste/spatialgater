@@ -68,12 +68,15 @@ spatialgater(
   )
 ```
 
-**Workflow:**  
-1. Select a sample.  
-<img src="man/figures/sg_selectsample.png" align="left"/>
-<br clear="all" />
+**Workflow:**
 
-2.  Draw one or more polygons.  
+1.  Select a sample.
+
+    <img src="man/figures/sg_selectsample.png" align="left"/>
+    <br clear="all" />
+
+2.  Draw one or more polygons.
+
     <img src="man/figures/sg_drawpoly.png" align="left"/>
     <br clear="all" />
 
