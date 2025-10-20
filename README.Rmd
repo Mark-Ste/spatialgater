@@ -80,7 +80,7 @@ spatialgater(
 
 ### Custom export
 
-Provide `on_export` (optional) to handle export yourself and disable automatic write-back to `spe`:
+Provide `on_export` (optional) to handle export yourself and disable auto write-back to `spe`:
 
 ```{r, eval = FALSE}
 spatialgater(

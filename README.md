@@ -93,7 +93,7 @@ spatialgater(
 ### Custom export
 
 Provide `on_export` (optional) to handle export yourself and disable
-automatic write-back to `spe`:
+auto write-back to `spe`:
 
 ``` r
 spatialgater(
