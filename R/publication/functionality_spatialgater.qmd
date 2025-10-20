@@ -1,0 +1,87 @@
+---
+title: "Spatialgater functionality"
+author: "Stephan Drothler, Markus Steiner"
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    toc-location: left
+    number-sections: true
+    number-depth: 4
+    code-tools: true
+    code-summary: "Click to expand code" 
+editor: visual
+execute:
+  cache: true
+  freeze: "auto"
+  eval: false
+---
+
+\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+# Todos {#lst_todo}
+
+-   [ ] Download pancreas data
+-   [ ] Create overleaf project
+-   [ ] Gate images
+
+\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+# Download packages and dataset
+
+```{r}
+#|output: false
+
+#install.packages("pak")
+#pak::pkg_install("imcdatasets")
+
+library("spatialgater")
+library("here")
+library("imcdatasets")
+library("tidyverse")
+library("svglite")
+library("RColorBrewer")
+
+here()
+```
+
+```{r}
+
+listDatasets()
+spe_panc <- Damond_2019_Pancreas("spe")
+
+spe_panc
+```
+
+Confirm correct col names for: sample_id & celltype
+
+```{r}
+spe_panc@colData
+```
+
+```{r}
+#make colors
+howmany <- spe_panc$cell_type %>%  unique() %>% length()
+
+cell_type_clr <- setNames(getPalette(howmany),
+                spe_panc$cell_type %>%  unique())
+
+metadata(spe_panc)$color_vectors$cell_type <- cell_type_clr
+
+```
+
+```{r}
+
+spatialgater(spe_panc,
+             sample_id = "image_number",
+             color_by = "cell_type",
+             cell_id = "cell_number")
+
+```
+
+![](images/screenshot_spatial_dp_panc.png)
+
+Works
+
+# Show functionality
