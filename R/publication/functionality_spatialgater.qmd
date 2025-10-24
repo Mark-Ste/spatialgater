@@ -105,8 +105,6 @@ cell_metacluster_sd <- recode(spe_breast$cell_metacluster,
 
 
 spe_breast$cell_metacluster_anno <- cell_metacluster_sd
-
-
 ```
 
 ```{r}
@@ -171,7 +169,7 @@ spe_breast@colData %>%
 
 ```
 
-## Run spatialgater 
+## Run spatialgater
 
 Gating strategy explained in corresponding manuscript
 
@@ -186,7 +184,7 @@ spatialgater(spe_breast,
 
 # Analyze gated populations
 
-### Cells on umap 
+### Cells on UMAP
 
 ```{r}
 
@@ -294,7 +292,7 @@ meta_breast %>%
 
 ```
 
-## Cell level plots 
+## Cell level plots
 
 ```{r}
 
@@ -350,7 +348,7 @@ image_composite(image_scale(t_cell_location, "x750"),image_scale(t_cell_legend, 
 
 ```{r}
 
-# FIg1
+# Fig1
 library(patchwork)
 library(grid)
 

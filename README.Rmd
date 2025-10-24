@@ -111,7 +111,10 @@ Issues and suggestions welcome! Please open issue <https://github.com/Mark-Ste/s
 
 ## Citation
 
-If you use `spatialgater`, please cite the GitHub repository: <https://github.com/Mark-Ste/spatialgater>
+If you use `spatialgater`, please cite the paper
+```
+<insert bioRxiv link here>
+```
 
 ## Authors
 

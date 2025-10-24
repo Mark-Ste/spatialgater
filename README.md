@@ -124,8 +124,9 @@ Issues and suggestions welcome! Please open issue
 
 ## Citation
 
-If you use `spatialgater`, please cite the GitHub repository:
-<https://github.com/Mark-Ste/spatialgater>
+If you use `spatialgater`, please cite the paper
+
+    <insert bioRxiv link here>
 
 ## Authors
 
