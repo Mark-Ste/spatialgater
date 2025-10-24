@@ -22,9 +22,10 @@ execute:
 
 # Todos {#lst_todo}
 
--   [ ] Download pancreas data
--   [ ] Create overleaf project
--   [ ] Gate images
+-   [x] Download breast cancer data
+-   [x] Create overleaf project
+-   [x] Gate images
+-   [x] Export pdfs
 
 \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
@@ -47,6 +48,8 @@ library("RColorBrewer")
 here()
 ```
 
+Download breast cancer data set from Jackson et al.
+
 ```{r}
 
 listDatasets()
@@ -64,6 +67,8 @@ Confirm correct col names for: sample_id & celltype
 ```{r}
 spe_breast@colData %>% glimpse()
 ```
+
+## Metadata modifications
 
 ```{r}
 
@@ -166,6 +171,10 @@ spe_breast@colData %>%
 
 ```
 
+## Run spatialgater 
+
+Gating strategy explained in corresponding manuscript
+
 ```{r}
 
 spatialgater(spe_breast,
@@ -175,7 +184,7 @@ spatialgater(spe_breast,
 
 ```
 
-# Show functionality
+# Analyze gated populations
 
 ### Cells on umap 
 
@@ -392,6 +401,8 @@ dev.off()
 
 ![](images/figure1.svg)
 
+Export pdf since svgs are too large for overleaf
+
 ```{r}
 pdf(
   "images/figure1.pdf",
@@ -434,6 +445,8 @@ dev.off()
 ```
 
 ![](images/figure2.svg)
+
+Export pdf since svgs are too large for overleaf
 
 ```{r}
 
