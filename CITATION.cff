@@ -1,0 +1,70 @@
+# --------------------------------------------
+# CITATION file created with {cffr} R package
+# See also: https://docs.ropensci.org/cffr/
+# --------------------------------------------
+ 
+cff-version: 1.2.0
+message: 'To cite package "spatialgater" in publications use:'
+type: software
+license: GPL-3.0-or-later
+title: 'spatialgater: Interactive Polygon Gating for SpatialExperiment Objects'
+version: 0.1.0
+doi: 10.1101/2025.10.26.684544
+abstract: Launch a Shiny app to draw polygon gates over coordinates of 'SpatialExperiment'
+  objects and add logical gate columns to 'colData'.
+authors:
+- family-names: Steiner
+  given-names: Markus
+  email: mark.steiner@ext.salk.at
+  orcid: https://orcid.org/0000-0003-4424-6347
+- family-names: Drothler
+  given-names: Stephan
+  email: s.drothler@ext.salk.at
+  orcid: https://orcid.org/0000-0001-8187-5180
+preferred-citation:
+  type: article
+  title: 'spatialgater: A shiny webtool for in situ gating of cells in SpatialExperiments'
+  authors:
+  - family-names: Steiner
+    given-names: Markus
+    email: mark.steiner@ext.salk.at
+    orcid: https://orcid.org/0000-0003-4424-6347
+  - family-names: Drothler
+    given-names: Stephan
+    email: s.drothler@ext.salk.at
+    orcid: https://orcid.org/0000-0001-8187-5180
+  - family-names: Höpner
+    given-names: Jan Philip
+  - family-names: Geisberger
+    given-names: Roland
+  - family-names: Zaborsky
+    given-names: Nadja
+  journal: bioRxiv
+  year: '2025'
+  doi: 10.1101/2025.10.26.684544
+repository-code: https://github.com/Mark-Ste
+url: https://github.com/Mark-Ste/spatialgater
+date-released: '2025-10-14'
+contact:
+- family-names: Steiner
+  given-names: Markus
+  email: mark.steiner@ext.salk.at
+  orcid: https://orcid.org/0000-0003-4424-6347
+references:
+- type: article
+  title: 'spatialgater: A shiny webtool for in situ gating of cells in SpatialExperiments'
+  authors:
+  - family-names: Steiner
+    given-names: Markus
+  - family-names: Drothler
+    given-names: Stephan
+  - family-names: Höpner
+    given-names: Jan Philip
+  - family-names: Geisberger
+    given-names: Roland
+  - family-names: Zaborsky
+    given-names: Nadja
+  journal: bioRxiv
+  year: '2025'
+  doi: 10.1101/2025.10.26.684544
+

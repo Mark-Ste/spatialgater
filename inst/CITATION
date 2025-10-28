@@ -1,0 +1,10 @@
+citHeader("To cite this work, please use:")
+
+bibentry(
+  bibtype = "article",
+  title   = "spatialgater: A shiny webtool for in situ gating of cells in SpatialExperiments",
+  author  = personList(person("Markus","Steiner"), person("Stephan","Drothler"), person("Jan Philip","Höpner"), person("Roland","Geisberger"), person("Nadja","Zaborsky")),
+  journal = "bioRxiv",
+  year    = "2025",
+  doi     = "10.1101/2025.10.26.684544"
+)

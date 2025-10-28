@@ -126,7 +126,7 @@ Issues and suggestions welcome! Please open issue
 
 If you use `spatialgater`, please cite the paper
 
-    <insert bioRxiv link here>
+    Steiner, M, Drothler, S, Höpner JP, Geisberger R, Zaborsky N. spatialgater: A shiny webtool for in situ gating of cells in SpatialExperiments. bioRxiv 2025. 10.26.684544; doi: https://doi.org/10.1101/2025.10.26.684544
 
 ## Authors
 
