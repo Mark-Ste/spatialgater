@@ -22,10 +22,10 @@ execute:
 
 # Todos {#lst_todo}
 
--   [x] Download breast cancer data
--   [x] Create overleaf project
--   [x] Gate images
--   [x] Export pdfs
+- [x] Download breast cancer data
+- [x] Create overleaf project
+- [x] Gate images
+- [x] Export pdfs
 
 \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 

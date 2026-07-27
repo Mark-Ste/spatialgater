@@ -1,17 +1,20 @@
 Package: spatialgater
 Title: Interactive Polygon Gating for SpatialExperiment Objects
-Version: 0.1.0
-Date: 2025-10-14
+Version: 0.3.0
+Date: 2026-07-24
 Authors@R: c(
-    person("Markus", "Steiner", email = "mark.steiner@ext.salk.at", role = c("aut", "cre"), comment = c(ORCID="0000-0003-4424-6347")),
-    person("Stephan", "Drothler", email = "s.drothler@ext.salk.at", role = c("aut"), comment = c(ORCID="0000-0001-8187-5180"))
+    person("Markus", "Steiner", email = "mark.steiner@salk.at", role = c("aut", "cre"), comment = c(ORCID="0000-0003-4424-6347")),
+    person("Stephan", "Drothler", email = "s.drothler@salk.at", role = c("aut"), comment = c(ORCID="0000-0001-8187-5180"))
     )
-Description: Launch a Shiny app to draw polygon gates over coordinates of 'SpatialExperiment' objects and add logical gate columns to 'colData'.
+Description: Launch a Shiny app to draw polygon gates over coordinates of
+    'SpatialExperiment' objects and add logical gate columns to 'colData'.
+    Gates are auto-saved to disk and restored on relaunch. A 'Find similar
+    cells' button propagates gated patterns across the sample by logistic
+    regression on cell phenotypes and local neighborhood composition.
 License: GPL (>= 3)
 Encoding: UTF-8
 Depends: R (>= 4.3)
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 URL: https://github.com/Mark-Ste/spatialgater
 BugReports: https://github.com/Mark-Ste/issues
 SystemRequirements: GDAL (>= 2.0.0), GEOS (>= 3.4.0), PROJ (>= 4.8.0)
@@ -24,6 +27,10 @@ Imports:
     sf,
     shiny,
     SpatialExperiment,
+    stats,
     SummarizedExperiment,
     utils
+Suggests: 
+    BiocNeighbors
 LazyData: true
+Config/roxygen2/version: 8.0.0

@@ -17,7 +17,10 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [`SpatialExperiment`](https://bioconductor.org/packages/SpatialExperiment)
 objects by interactively drawing polygons. Selected cells can be
 exported as CSV and/or written back as **logical gate columns** in
-`colData(spe)` (add-only) per `(sample_id, cell_id)`.
+`colData(spe)` (add-only) per `(sample_id, cell_id)`. Drawn gates are
+auto-saved to disk and restored on relaunch. A **Find similar cells**
+button propagates a gated pattern across the sample to detect cells
+with equivalent phenotype and neighborhood composition.
 
 <img src="man/figures/sg_overview.png" align="center"/>
 
@@ -93,6 +96,25 @@ spatialgater(
 7.  On app close, the updated `spe` is assigned back (if
     `auto_write_back = TRUE`).
 
+Drawn polygons are appended to `<spe_name>_gates.log` in the working
+directory and re-drawn automatically the next time the same object is
+opened. **Clear gates** also deletes the active sample’s entries from
+the log.
+
+### Find similar cells
+
+After gating, **Find similar cells** fits a logistic regression
+(`stats::glm`) on the gated cells (positives) versus all other cells in
+the sample. Predictors are the cell’s own phenotype and the phenotype
+composition of its `k` nearest spatial neighbors; raw coordinates are
+not used. Gated cells keep black rings; cells above the **Similarity
+threshold** get orange rings and join the current selection for export.
+The threshold (default 0.5) updates the rings live; **Neighbors k**
+(default 10) re-trains from the gated cells — smaller `k` resolves fine
+structures such as tumor borders, larger `k` broader ones such as
+follicles. Requires at least 10 gated cells and `BiocNeighbors` for
+samples with more than 10,000 cells.
+
 ### Custom export
 
 Provide `on_export` (optional) to handle export yourself and disable
@@ -121,6 +143,10 @@ spatialgater(
 
 Issues and suggestions welcome! Please open issue
 <https://github.com/Mark-Ste/spatialgater/issues>
+
+## Disclosure
+
+Large language model assistance (Claude Sonnet 4.6, Gemini 3.5 Flash, Kimi K3) was used during development and proofreading of this package.
 
 ## Citation
 

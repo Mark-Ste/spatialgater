@@ -67,6 +67,6 @@ spatialgater(
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[SpatialExperiment:SpatialExperiment-methods]{SpatialExperiment::spatialCoords()}}, \code{\link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::colData()}},
-\code{\link[S4Vectors:Annotated-class]{S4Vectors::metadata()}}
+\code{\link[SpatialExperiment:spatialCoords]{SpatialExperiment::spatialCoords()}}, \code{\link[SummarizedExperiment:colData]{SummarizedExperiment::colData()}},
+\code{\link[S4Vectors:metadata]{S4Vectors::metadata()}}
 }

@@ -8,7 +8,7 @@ message: 'To cite package "spatialgater" in publications use:'
 type: software
 license: GPL-3.0-or-later
 title: 'spatialgater: Interactive Polygon Gating for SpatialExperiment Objects'
-version: 0.1.0
+version: 0.3.0
 doi: 10.1101/2025.10.26.684544
 abstract: Launch a Shiny app to draw polygon gates over coordinates of 'SpatialExperiment'
   objects and add logical gate columns to 'colData'.

@@ -43,6 +43,7 @@
 #' @importFrom shiny fluidPage tags div span selectInput textInput actionButton
 #' @importFrom shiny downloadButton verbatimTextOutput textOutput renderPrint renderText
 #' @importFrom shiny observeEvent reactiveVal reactive shinyApp HTML h4 downloadHandler
+#' @importFrom shiny isolate numericInput sliderInput updateSliderInput
 #' @importFrom leaflet leaflet leafletOutput addCircleMarkers addLegend addPolygons
 #' @importFrom leaflet leafletOptions leafletCRS setView colorFactor leafletProxy renderLeaflet
 #' @importFrom leaflet removeShape clearGroup
@@ -91,6 +92,10 @@ spatialgater <- function(
     make_gate_writer(spe_env_internal, sample_id = sample_id, cell_id = cell_id)
   } else on_export
 
+  # gate persistence keyed on the caller's variable name (NULL if spe isn't a bare symbol).
+  log_path <- if (!is.null(spe_name)) paste0(spe_name, "_gates.log") else NULL
+  saved_gates <- load_polygon_log(log_path)
+
   ui <- fluidPage(
     tags$head(tags$style(HTML("
       #bar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
@@ -105,9 +110,18 @@ spatialgater <- function(
         actionButton("export","Export IDs to spe"),
         downloadButton("dl", "Download CSV"),
         actionButton("clear_all", "Clear gates"),
+        actionButton("find_similar", "Find similar cells"),
         span(class = "counter", textOutput("poly_count", inline = TRUE))
     ),
     leafletOutput("map", height = "65vh"),
+    div(
+      id="simbar", style = "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px",
+      span(style = "font-size:12px;color:#555", "Similarity threshold:"),
+      div(style = "width:250px", sliderInput("sim_threshold", NULL, min = 0, max = 1, value = 0.5, step = 0.01)),
+      span(style = "font-size:12px;color:#555", "Neighbors k:"),
+      div(style = "width:80px", numericInput("sim_k", NULL, value = 10, min = 3, max = 100, step = 1)),
+      span(style = "font-size:12px;color:#555", textOutput("sim_count", inline = TRUE))
+    ),
     div(
       id="out",
       h4("Selected cell IDs (union of active polygons)"),
@@ -123,6 +137,9 @@ spatialgater <- function(
       feats <- active_feats()
       if (!length(feats)) character() else sort(unique(unlist(feats, use.names = FALSE)))
     })
+
+    # find-similar state: NULL or list(score = per-cell probs, pos_ids = training ids)
+    sim_result <- reactiveVal(NULL)
 
     # live polygon counter
     output$poly_count <- renderText({
@@ -153,12 +170,132 @@ spatialgater <- function(
       df
     })
 
+    # restore this sample's saved polygons onto the map + into active_feats
+    .restore_saved <- function(sample_value) {
+      saved <- load_polygon_log(log_path)
+      polys <- .polys_for_sample(saved, sample_value)
+      if (!length(polys)) return(invisible(NULL))
+      df <- filtered_df()
+      feats <- list()
+      proxy <- leafletProxy("map")
+      for (nm in names(polys)) {
+        poly_mat <- polys[[nm]]
+        feats[[nm]] <- .ids_in_saved_polygon(poly_mat, df)
+        proxy <- proxy %>%
+          addPolygons(lng = poly_mat[, 1], lat = poly_mat[, 2],
+                      group = "gates", weight = 2, opacity = 0.7,
+                      fillOpacity = 0.1, color = "#444")
+      }
+      active_feats(feats)
+    }
+
     # switch sample, clear polygons, clear selection
     observeEvent(input$samp, ignoreInit = TRUE, {
-      leafletProxy("map") %>% clearGroup("gates")
+      leafletProxy("map") %>% clearGroup("gates") %>%
+        clearGroup("sim_train") %>% clearGroup("sim_above")
       active_feats(list())
+      .reset_similar()
       output$status <- renderText("")
+      .restore_saved(input$samp)
     })
+
+    # restore saved polygons for the initially-selected sample once the map exists
+    session$onFlushed(function() isolate(.restore_saved(input$samp)), once = TRUE)
+
+    # --- find similar cells: celltype colors stay; rings mark gated/detected ---
+
+    .reset_similar <- function() {
+      sim_result(NULL)
+      if (!is.null(session$input$sim_threshold))
+        updateSliderInput(session, "sim_threshold", value = 0.5)
+    }
+
+    # redraw the orange "above threshold" rings for the current slider value
+    .draw_sim_rings <- function(threshold) {
+      res <- sim_result()
+      if (is.null(res)) return(character())
+      df <- filtered_df()
+      # only newly found cells get orange rings; gated cells are already in the selection
+      above <- setdiff(as.character(df$cell_id[res$score >= threshold]), res$pos_ids)
+      proxy <- leafletProxy("map") %>% clearGroup("sim_above")
+      if (length(above)) {
+        sub <- df[df$cell_id %in% above, ]
+        proxy <- proxy %>% addCircleMarkers(
+          data = sub, lng = ~x, lat = ~y, group = "sim_above",
+          color = "#e66101", weight = 3, fill = FALSE, opacity = 1,
+          radius = 9, label = ~as.character(cell_id))
+      }
+      above
+    }
+
+    observeEvent(input$find_similar, {
+      ids <- sel_ids()
+      if (!length(ids)) {
+        output$status <- renderText("No cells selected. Draw gates first.")
+        return()
+      }
+      df <- filtered_df()
+      k <- input$sim_k
+      if (is.null(k) || is.na(k) || k < 3) k <- 10
+      res <- tryCatch(
+        .similarity_scores(df, ids, k = k),
+        error = function(e) { output$status <- renderText(e$message); NULL }
+      )
+      if (is.null(res)) return()
+      sim_result(res)
+      # black rings on the gated (training) cells; fill stays celltype color
+      pos <- df[df$cell_id %in% res$pos_ids, ]
+      leafletProxy("map") %>%
+        clearGroup("sim_train") %>%
+        addCircleMarkers(
+          data = pos, lng = ~x, lat = ~y, group = "sim_train",
+          color = "#000000", weight = 2, fill = FALSE, opacity = 1,
+          radius = 8, label = ~as.character(cell_id))
+      above <- .draw_sim_rings(input$sim_threshold)
+      output$status <- renderText(sprintf(
+        "Trained on %d gated cells (black rings, k = %d); %d new cells above threshold (orange rings).",
+        length(res$pos_ids), k, length(above)
+      ))
+    })
+
+    # slider live-updates rings + exportable selection
+    observeEvent(input$sim_threshold, {
+      res <- sim_result()
+      if (is.null(res)) return()
+      above <- .draw_sim_rings(input$sim_threshold)
+      feats <- active_feats()
+      feats[["sim_matches"]] <- above
+      active_feats(feats)
+      output$sim_count <- renderText(sprintf("%d new cells above threshold", length(above)))
+      output$status <- renderText(sprintf(
+        "Trained on %d gated cells (black rings); %d new cells above threshold (orange rings).",
+        length(res$pos_ids), length(above)
+      ))
+    }, ignoreInit = TRUE)
+
+    # changing k re-trains from the same gated cells (black rings stay put)
+    observeEvent(input$sim_k, {
+      res <- sim_result()
+      if (is.null(res)) return()
+      k <- input$sim_k
+      if (is.null(k) || is.na(k) || k < 3) k <- 10
+      df <- filtered_df()
+      new_res <- tryCatch(
+        .similarity_scores(df, res$pos_ids, k = k),
+        error = function(e) { output$status <- renderText(e$message); NULL }
+      )
+      if (is.null(new_res)) return()
+      sim_result(new_res)
+      above <- .draw_sim_rings(input$sim_threshold)
+      feats <- active_feats()
+      feats[["sim_matches"]] <- above
+      active_feats(feats)
+      output$sim_count <- renderText(sprintf("%d new cells above threshold", length(above)))
+      output$status <- renderText(sprintf(
+        "Re-trained on %d gated cells (black rings, k = %d); %d new cells above threshold (orange rings).",
+        length(new_res$pos_ids), k, length(above)
+      ))
+    }, ignoreInit = TRUE)
 
     output$map <- renderLeaflet({
       df <- filtered_df()
@@ -215,6 +352,7 @@ spatialgater <- function(
       feats <- active_feats()
       feats[[paste0("feat_", length(feats) + 1L)]] <- ids
       active_feats(feats)
+      save_polygon_log(feat, input$samp, if (nzchar(input$gate)) input$gate else "Gate1", log_path)
 
       # add polygon
       ring <- feat$geometry$coordinates[[1]]
@@ -227,8 +365,11 @@ spatialgater <- function(
 
     # clear gates, remove polygons, reset selection
     observeEvent(input$clear_all, {
-      leafletProxy("map") %>% clearGroup("gates")
+      leafletProxy("map") %>% clearGroup("gates") %>%
+        clearGroup("sim_train") %>% clearGroup("sim_above")
       active_feats(list())
+      .reset_similar()
+      clear_polygon_log(log_path, input$samp)
       output$status <- renderText("Cleared all gates for the current sample.")
     })
 
