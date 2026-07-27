@@ -1,51 +1,49 @@
----
-title: "Spatialgater functionality"
-author: "Stephan Drothler, Markus Steiner"
-format:
-  html:
-    theme: cosmo
-    embed-resources: true
-    toc: true
-    toc-location: left
-    number-sections: true
-    number-depth: 4
-    code-tools: true
-    code-summary: "Click to expand code" 
-editor: visual
-execute:
-  cache: true
-  freeze: "auto"
-  eval: false
----
 
 \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
 # Todos {#lst_todo}
 
--   [x] Download breast cancer data
--   [x] Create overleaf project
--   [x] Gate images
--   [x] Export pdfs
+- [x] Download breast cancer data
+- [x] Create overleaf project
+- [x] Gate images
+- [x] Export pdfs
+- [x] revision1
+    - include cell_ids for reproducability
+    - gate additional samples
+    - create new figure with scheme & boxplots
+    - outlier test for boxplot1 & boxplot2
+    - mixed model instead of wilcox
+    - check lateral spillover from tumors 
 
 \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
 # Download packages and dataset
 
+
 ```{r}
-#|output: false
-
-#install.packages("pak")
-#pak::pkg_install("imcdatasets")
-
+#| output: false
+#| eval: true
 library("spatialgater")
 library("here")
 library("imcdatasets")
 library("tidyverse")
 library("svglite")
 library("RColorBrewer")
+library("ggpubr")
+library("ggtext")
+library("lme4")
+library("lmerTest")
+library("broom.mixed")
+library("gt")
 
+here::i_am("spatialgater/R/publication/functionality_spatialgater.qmd")
+source(here("spatialgater/R/publication/custom_functions.R"))
 
-here()
+```
+
+```{r}
+#| eval: true
+grateful::cite_packages(output = "paragraph", out.dir = here("spatialgater/R/publication/"))
 ```
 
 Download breast cancer data set from Jackson et al.
@@ -171,26 +169,85 @@ spe_breast@colData %>%
 
 ```
 
-## Run spatialgater 
+## Run spatialgater
 
 Gating strategy explained in corresponding manuscript
 
 ```{r}
 
-spatialgater(spe_breast,
-             sample_id = "image_number",
-             color_by = "cell_metacluster",
-             cell_id = "cell_id")
+# spatialgater(spe_breast,
+#              sample_id = "image_number",
+#              color_by = "cell_metacluster",
+#              cell_id = "cell_id")
 
 ```
 
+## cell ids sample 156
+
+This chunk can be regarded as legacy since the current version of spatialgater will export a log file with polygon corrdinates in the current `wd`. 
+
+```{r}
+
+cDistal_T_cells <- 
+c(
+  "156_1016", "156_1057", "156_1073", "156_1076", "156_1089",
+  "156_1119", "156_1121", "156_1133", "156_1134", 
+  "156_1157", "156_1158", "156_1182", "156_1193", "156_1199", "156_1201",
+  "156_1227", "156_1243", "156_1246", "156_1250", "156_1288", "156_1293",
+  "156_1297", "156_1300", "156_1327", "156_1330",
+  "156_1353", "156_1355", "156_1377", "156_1382", "156_1388", "156_1396",
+  "156_1412", "156_1423", "156_1429", "156_1433", "156_1436", "156_1454",
+  "156_1460", "156_1464", "156_1476", "156_1501", 
+  "156_1516", "156_1521", "156_1535", "156_1542", "156_1555", "156_1566",
+  "156_1569", "156_1583", "156_1587", "156_1598", "156_1607", "156_1611",
+  "156_1612", "156_1615", "156_1622", "156_1639", "156_1640", "156_1642",
+  "156_1643", "156_1655", "156_1663", "156_1665", "156_1675", "156_1677",
+  "156_1698", "156_1700", "156_1719", "156_1725", 
+  "156_1748", "156_1752", "156_1756", "156_1757", "156_1760", "156_1767",
+  "156_1773", "156_1792", "156_1793", "156_1811", "156_630",  "156_644",
+  "156_654",  "156_674",  "156_689",  "156_697",  "156_797",  "156_833",
+  "156_891",  "156_911",  "156_915",  "156_923",  
+  "156_963",  "156_966",  "156_971",  "156_993"
+)
+
+
+cTumor_proximal_Tcells <- 
+c(
+  "156_1670", "156_1688", "156_1714", "156_1742", "156_1744", "156_1745",
+  "156_1750", "156_1764", "156_1776", "156_1785", "156_1809", "156_1816",
+  "156_1822", "156_1833", "156_1873", "156_1889", "156_1896", "156_1900",
+  "156_1902", "156_1922", "156_1923", "156_1935", "156_1965", "156_1968",
+  "156_1997", "156_2014", "156_2297", "156_2301", "156_2372", "156_2376",
+  "156_2401", "156_2420", "156_2463", "156_2472", "156_2492", "156_2504",
+  "156_2511", "156_2541", "156_2549", "156_2564", "156_2565", "156_2566",
+  "156_2611", "156_2638", "156_2660", "156_2671", "156_2674", "156_2690",
+  "156_2692", "156_2712", "156_2739", "156_2741", "156_2928", "156_2939",
+  "156_2941", "156_2956", "156_3009", "156_3028", "156_3041", "156_3044",
+  "156_3123", "156_3479", "156_3484", "156_3485", "156_3502", "156_3512",
+  "156_3516", "156_3529", "156_3539", "156_3543", "156_3596", "156_3597",
+  "156_3608", "156_3612", "156_3614", "156_3621", "156_3622", "156_3627",
+  "156_3630", "156_3632", "156_3634", "156_3637", "156_3640", "156_3641",
+  "156_3675", "156_3680", "156_3684", "156_3689", "156_3693", "156_3700",
+  "156_3701", "156_3707", "156_3710", "156_3711", "156_3715", "156_3718",
+  "156_3734", "156_3737", "156_3762", "156_3765", "156_3769", "156_3784",
+  "156_3790", "156_3805", "156_3816", "156_3831", "156_3832"
+)
+
+
+```
+
+
 # Analyze gated populations
 
-### Cells on umap 
+### Cells on umap
 
 ```{r}
 
 library(dittoSeq)
+
+
+spe_breast$Distal_T_cells[spe_breast$cell_id %in% cDistal_T_cells] <- TRUE
+spe_breast$Tumor_proximal_Tcells[spe_breast$cell_id %in% cTumor_proximal_Tcells] <- TRUE
 
   
 meta_breast <- 
@@ -201,6 +258,7 @@ library(scater)
 
 spe_156 <-
 spe_breast[,spe_breast$image_number %in% c(156)] 
+
 
 spe_156_filtered <- 
 spe_156[!rownames(spe_breast) %in% c("Ru96","Ru98","Ru99","Ru100","Ru101","Ru102","Ru104","DNA1","DNA2","EpCAM", "SOX9", "CTNNB")]
@@ -232,7 +290,7 @@ geom_text(aes(x =4, y = 3.5, label = "Immune")) +
   main = "Tumoral T-cells",
   var = "Tumor_proximal_Tcells",
   color.panel = "aquamarine2",
-  cells.use = meta_breast %>% filter(Tumor_proximal_Tcells == TRUE) %>% pull(cell_id),
+  cells.use = cTumor_proximal_Tcells,
   reduction.use = "UMAP") /
 
 dittoDimPlot(
@@ -241,7 +299,7 @@ dittoDimPlot(
   var = "Distal_T_cells",
   legend.show = FALSE,
   color.panel = "gold2",
-  cells.use =  meta_breast %>% filter(Distal_T_cells == TRUE) %>% pull(cell_id),
+  cells.use =  cDistal_T_cells,
   reduction.use = "UMAP"))  
 
 ```
@@ -274,27 +332,125 @@ meta_breast %>%
       cell_metacluster %in% c(20,23) ~ "Tumor",
       TRUE ~ NA_character_))
 
-boxplots  <- 
-meta_breast %>% 
-  select(T_cell_locations, Ki67,CD44,GATA3,H3, p_mTOR) %>% 
-  drop_na() %>% 
-  pivot_longer(
-    cols = Ki67:p_mTOR,
-    names_to = "marker",
-    values_to = "marker_expression"
-  ) %>% 
+
+coords <- spatialCoords(spe_breast) |> 
+  as_tibble(rownames = "cell_id")
+
+meta_breast <- meta_breast |> 
+  left_join(coords, by = "cell_id")
+
+model_data <- meta_breast %>% 
+  filter(image_number == 156) %>% 
+  drop_na(Ki67, CD44, GATA3, H3, p_mTOR, T_cell_locations, cell_x, cell_y) %>% 
+  mutate(
+    x_bin = cut_width(cell_x, width = 100, boundary = 0),
+    y_bin = cut_width(cell_y, width = 100, boundary = 0),
+    tile_id = interaction(x_bin, y_bin, drop = TRUE)
+  )
+
+markers <- c("Ki67", "CD44", "GATA3", "H3", "p_mTOR")
+
+model_data_all <- model_data %>%
+  pivot_longer(cols = all_of(markers),
+   names_to = "marker",
+    values_to = "marker_expression") |>  mutate(
+    Q1 = quantile(marker_expression, 0.25),
+    Q3 = quantile(marker_expression, 0.75),
+    IQR = Q3 - Q1,
+    outlier = marker_expression < (Q1 - 1.5*IQR) | marker_expression > (Q3 + 1.5*IQR)
+  ) |> 
+  filter(outlier == FALSE)
+
+mixed_results <- map_dfr(markers, function(m) {
+  df_marker <- model_data_all %>% filter(marker == m)
+  fit <- lmer(marker_expression ~ T_cell_locations + (1 | tile_id), data = df_marker)
+  print(summary(fit))
+
+    vc <- as.data.frame(VarCorr(fit))
+  tile_var <- vc$vcov[vc$grp == "tile_id"]
+  resid_var <- vc$vcov[vc$grp == "Residual"]
+  icc <- tile_var / (tile_var + resid_var)
   
-  ggplot(aes(x = T_cell_locations, y = marker_expression, fill = T_cell_locations )) +
+  broom.mixed::tidy(fit, effects = "fixed") %>%
+    filter(term != "(Intercept)") %>%
+    mutate(marker = m, group1 = "Distal", group2 = "Tumoral",
+           tile_var = tile_var, resid_var = resid_var, ICC = icc)
+           
+})
+
+stat_test <- mixed_results %>%
+  select(marker, group1, group2, p.value) %>%
+  mutate(
+    p.label = paste0("p = ", signif(p.value, 2))
+  ) %>%
+  left_join(
+    model_data_all %>% 
+      group_by(marker) %>% 
+      summarise(y.position = max(marker_expression, na.rm = TRUE) * 1.1),
+    by = "marker"
+  ) %>%
+  mutate(x = 1.5)
+
+
+boxplots <- 
+model_data_all %>%
+  ggplot(aes(x = T_cell_locations, y = marker_expression, fill = T_cell_locations)) +
   geom_boxplot() +
-  geom_pwc(bracket.nudge.y = 0.1)  +
   facet_wrap(~marker, scales = "free") +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15)))+
+  stat_pvalue_manual(
+    stat_test, 
+    label = "p.label",
+    xmin = "group1", xmax = "group2",
+    y.position = "y.position",
+    tip.length = 0.01
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
   scale_fill_manual(values = c("Distal" = "gold2", "Tumoral" = "aquamarine2")) +
-  theme_custom() 
+  theme_custom()
+
+
 
 ```
 
-## Cell level plots 
+
+### spillover check 
+```{r}
+
+pdf(
+  here("spatialgater/R/publication/images/spill156.pdf"),
+  width = 5,
+  height = 4.5
+)
+
+meta_breast %>% 
+  filter(image_number == 156) |> 
+  select(Cell_locations, Ki67,CD44,GATA3,H3, p_mTOR) %>% 
+  drop_na() %>% 
+  pivot_longer(cols = Ki67:p_mTOR, names_to = "marker", values_to = "marker_expression") %>%
+  group_by(marker, Cell_locations) %>%
+  mutate(
+    Q1 = quantile(marker_expression, 0.25),
+    Q3 = quantile(marker_expression, 0.75),
+    IQR = Q3 - Q1,
+    outlier = marker_expression < (Q1 - 1.5*IQR) | marker_expression > (Q3 + 1.5*IQR)
+  ) %>%
+  ungroup() %>%
+    filter(outlier == FALSE) |> 
+  ggplot(aes(x = Cell_locations, y = marker_expression, fill = Cell_locations )) +
+  geom_boxplot() +
+  facet_wrap(~marker, scales = "free_y") +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15)))+
+  scale_fill_manual(values = c("Distal_Tcell" = "gold2", "Tumor" = "red", "Tumoral_Tcell" = "aquamarine2")) +
+  theme_custom() +
+  theme(legend.position = "none", 
+        axis.title.x = element_blank(),
+        axis.text.x = element_text(size = rel(0.75), angle = 90, hjust = 1))
+  
+
+dev.off()
+```
+
+## Cell level plots
 
 ```{r}
 
@@ -330,16 +486,16 @@ import pngs
 library(magick)
 
 t_cell_location <- 
-magick::image_read(here("images/T_cell_location_large.png"))
+magick::image_read(here("spatialgater/R/publication/images/T_cell_location_large.png"))
 
 t_cell_legend <- 
-magick::image_read(here("images/legend_locations.png"))
+magick::image_read(here("spatialgater/R/publication/images/legend_locations.png"))
 
 spatial_crop  <- 
-magick::image_read(here("images/spatialgater_crop.png"))
+magick::image_read(here("spatialgater/R/publication/images/spatialgater_crop.png"))
 
 spatial_demo  <- 
-magick::image_read(here("images/spatialgater_demo.png"))
+magick::image_read(here("spatialgater/R/publication/images/spatialgater_demo.png"))
 
 location_crop <- 
 image_composite(image_scale(t_cell_location, "x750"),image_scale(t_cell_legend, "x150"))
@@ -382,7 +538,7 @@ as.raster() %>%
 ## patch them together
 
 svglite::svglite(
-  "images/figure1.svg",
+  here("spatialgater/R/publication/images/figure1.svg"),
   width = 10,
   height = 4
 )
@@ -405,7 +561,7 @@ Export pdf since svgs are too large for overleaf
 
 ```{r}
 pdf(
-  "images/figure1.pdf",
+  here("spatialgater/R/publication/images/figure1.pdf"),
   width = 10,
   height = 4
 )
@@ -427,7 +583,7 @@ dev.off()
 #Fig2
 
 svglite::svglite(
-"images/figure2.svg",
+  here("spatialgater/R/publication/images/figure2.svg"),
 width = 12,
 height = 5.2)
 
@@ -451,7 +607,7 @@ Export pdf since svgs are too large for overleaf
 ```{r}
 
 pdf(
-  "images/figure2.pdf",
+  here("spatialgater/R/publication/images/figure2.pdf"),
   width = 12,
   height = 5)
 
@@ -464,4 +620,288 @@ boxplots +
   theme(plot.tag = element_text(size = 19, hjust = 0, vjust = 0))
 
 dev.off()
+```
+
+
+# Revision1
+
+gate additional samples for sample level statistics
+samples 13, 30, 41, 74 and 104
+
+```{r}
+#| code-fold: true
+# tumorals
+
+
+tumoral_rev <- c(
+
+  "30_1139", "30_1173", "30_1194", "30_1204", "30_1205", "30_1221", "30_1222", "30_1237", "30_1243", "30_1244",
+  "30_1279", "30_1301", "30_1303", "30_1313", "30_1314", "30_1320", "30_316", "30_350", "30_374", "30_378",
+  "30_379", "30_384", "30_397", "30_423", "30_429", "30_435", "30_448", "30_453", "30_456", "30_462",
+  "30_463", "30_471", "30_477", "30_484", "30_485", "30_497", "30_509", "30_510", "30_550", "30_575",
+  "30_586", "30_609", "30_641", "30_644", "30_652",
+
+  "41_1121", "41_1125", "41_1148", "41_1166", "41_1183", "41_1200", "41_1203", "41_1223", "41_1242", "41_1276",
+  "41_1284", "41_1311", "41_1343", "41_1406", "41_1453", "41_1461", "41_1467", "41_854", "41_880", "41_912",
+  "41_913", "41_922", "41_936", "41_950", "41_979",
+
+  "74_1187", "74_1239", "74_1261", "74_1311", "74_1328", "74_1357", "74_1366", "74_1418", "74_1472", "74_1700",
+  "74_1720", "74_1754", "74_1775", "74_1779", "74_1810", "74_1818", "74_1855", "74_1858", "74_1873", "74_510",
+  "74_526", "74_585",
+
+  "104_2058", "104_2080", "104_2155", "104_2208", "104_2213", "104_2265", "104_2274", "104_2290", "104_2297",
+  "104_2396", "104_2313", "104_2314", "104_2326", "104_2335", "104_2337", "104_2342", "104_2353", "104_2381",
+  "104_2384", "104_2386", "104_2399", "104_2416", "104_2425", "104_2426", "104_2433", "104_2445", "104_2449",
+  "104_2463", "104_2471", "104_2519", "104_2552", "104_2553",
+
+  "13_1198", "13_1218", "13_1234", "13_1235", "13_1243", "13_1272", "13_1281", "13_1307", "13_1318", "13_1341",
+  "13_1353", "13_1359", "13_1408", "13_1409", "13_1422", "13_1472", "13_1502", "13_1519", "13_1570", "13_1634",
+  "13_1635", "13_1661", "13_1670", "13_1691", "13_1693", "13_1696", "13_1700", "13_1725", "13_1739", "13_1745",
+  "13_1765", "13_1771", "13_1788", "13_1813", "13_1818", "13_1863", "13_1892"
+)
+
+# distals
+
+distal_rev <- c(
+
+  "30_118", "30_121", "30_129", "30_13", "30_177", "30_188", "30_212", "30_213", "30_224", "30_28", "30_29",
+  "30_33", "30_49", "30_545", "30_556", "30_571", "30_591", "30_596", "30_601", "30_61", "30_611", "30_617",
+  "30_62", "30_63", "30_638", "30_645", "30_653", "30_655", "30_663", "30_671", "30_672", "30_685", "30_692",
+  "30_693", "30_694", "30_695", "30_699", "30_705", "30_710", "30_720", "30_732", "30_733", "30_734", "30_750",
+  "30_751", "30_774", "30_780", "30_785", "30_87", "30_89",
+
+  "41_1105", "41_1135", "41_1142", "41_1157", "41_1159", "41_1161", "41_1164", "41_1173", "41_1178", "41_1185",
+  "41_1186", "41_1204", "41_1205", "41_1209", "41_1213", "41_1217", "41_1234", "41_1235", "41_1240", "41_1245",
+  "41_1253", "41_1265", "41_1266", "41_1274", "41_1278", "41_1298", "41_1326", "41_467", "41_471", "41_486",
+  "41_493", "41_497", "41_516", "41_534", "41_537", "41_541", "41_572", "41_573", "41_592",
+
+  "74_146", "74_167", "74_177", "74_178", "74_203", "74_207", "74_212", "74_260", "74_276", "74_292", "74_309",
+  "74_312", "74_337", "74_340", "74_341", "74_349", "74_372", "74_378", "74_384", "74_438", "74_439", "74_444",
+  "74_457", "74_484", "74_489", "74_504", "74_505", "74_520", "74_529", "74_537", "74_543", "74_547", "74_556",
+  "74_562", "74_567", "74_578", "74_579", "74_580", "74_583", "74_606", "74_615", "74_619", "74_626", "74_630",
+  "74_643", "74_653", "74_661", "74_666", "74_678", "74_697", "74_704", "74_707", "74_714",
+
+  "104_101", "104_120", "104_123", "104_128", "104_131", "104_132", "104_139", "104_141", "104_149", "104_158",
+  "104_162", "104_164", "104_176", "104_180", "104_185", "104_187", "104_188", "104_193", "104_198", "104_199",
+  "104_200", "104_201", "104_202", "104_204", "104_208", "104_227", "104_229", "104_230", "104_231", "104_233",
+  "104_235", "104_237", "104_238", "104_239", "104_245", "104_246", "104_251", "104_252", "104_253", "104_261",
+  "104_269", "104_272", "104_278", "104_282", "104_284", "104_293", "104_294", "104_299", "104_303", "104_304",
+  "104_305", "104_306", "104_307", "104_311", "104_316", "104_317", "104_319", "104_320", "104_321", "104_330",
+  "104_341", "104_349", "104_350", "104_352", "104_356", "104_360", "104_361", "104_362", "104_367", "104_368",
+  "104_369", "104_371", "104_372", "104_381", "104_382", "104_383", "104_409", "104_415", "104_416", "104_419",
+  "104_423", "104_426", "104_440", "104_441", "104_454", "104_455", "104_59", "104_62", "104_71", "104_72",
+
+  "13_133", "13_137", "13_138", "13_141", "13_189", "13_195", "13_202", "13_212", "13_220", "13_223",
+  "13_224", "13_251", "13_262", "13_269", "13_283", "13_287", "13_291", "13_305", "13_339",
+  "13_400", "13_402", "13_440", "13_451", "13_455", "13_456", "13_476", "13_488",
+  "13_497", "13_509", "13_527", "13_543", "13_583"
+)
+
+```
+
+### outlier check 
+
+```{r}
+box2_data <- 
+meta_breast %>% 
+  mutate(
+    distal_rev = cell_id %in% distal_rev,
+    tumoral_rev = cell_id %in% tumoral_rev
+  ) %>%
+  mutate(
+    "T_cell_locations_rev" = case_when(
+      distal_rev == TRUE ~ "Distal",
+      tumoral_rev == TRUE ~ "Tumoral",
+    TRUE ~ NA_character_),
+    "Cell_locations_rev" = case_when(
+      distal_rev == TRUE ~ "Distal_Tcell",
+      tumoral_rev == TRUE ~ "Tumoral_Tcell",
+      cell_metacluster %in% c(20,23) ~ "Tumor",
+      TRUE ~ NA_character_)) |> 
+  group_by(image_number,T_cell_locations_rev) |>
+  select(image_number,T_cell_locations_rev, all_of(markers)) %>% 
+  summarise(across(all_of(markers), mean, na.rm = TRUE)) %>%
+  drop_na() %>% 
+  pivot_longer(
+    cols = all_of(markers),
+    names_to = "marker",
+    values_to = "marker_expression"
+  ) |> 
+  mutate(
+    Q1 = quantile(marker_expression, 0.25),
+    Q3 = quantile(marker_expression, 0.75),
+    IQR = Q3 - Q1,
+    outlier = marker_expression < (Q1 - 1.5*IQR) | marker_expression > (Q3 + 1.5*IQR)
+  ) %>%
+  ungroup() 
+  
+  box2_data %>%
+    filter(outlier == FALSE)
+
+
+```
+
+```{r}
+library(ggpubr)
+
+box2 <- 
+ box2_data %>%
+  filter(outlier == FALSE) %>% 
+  ggplot(aes(x = T_cell_locations_rev, y = marker_expression, fill = T_cell_locations_rev )) +
+  geom_boxplot() +
+  geom_line(aes(group = image_number, color = as.factor(image_number)),
+  linewidth = 1.2, alpha = 0.5) +
+  geom_point(shape = 21) +
+  geom_pwc(bracket.nudge.y = 0.3, label = "p.format") +
+  facet_wrap(~marker, scales = "free") +
+  scale_color_manual(
+    values = RColorBrewer::brewer.pal(n = 8, name = "Set1"),
+    name = "Image Id"
+  ) +
+  scale_fill_manual(
+    values = c("Distal" = "gold2", "Tumoral" = "aquamarine2"),
+    name = "Location"
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
+  guides(fill = "none", color = guide_legend(order = 1, position = "bottom")) +
+  theme_custom() 
+
+```
+
+## show cell locations
+```{r}
+
+spe_breast$cell_group <- case_when(
+  spe_breast$cell_id %in% distal_rev ~ "Distal_T",
+  spe_breast$cell_id %in% tumoral_rev ~ "Tumoral_T",
+  spe_breast$cell_metacluster >= 15 ~ "Tumor",
+  TRUE ~ NA_character_
+)
+
+spe_sample <-
+spe_breast[,spe_breast$image_number %in% c(13, 30, 41, 74, 104)]
+
+masks_breast_sample <- masks_breast[names(masks_breast) %in% spe_sample$image_name]
+
+spe_sample$cell_group[is.na(spe_sample$cell_group)] <- "Other"
+
+spe_sample$cell_group <- factor(spe_sample$cell_group, 
+                                 levels = c("Distal_T", "Tumoral_T", "Tumor", "Other"))
+
+gating_plot2 <- 
+cytomapper::plotCells(
+  object = spe_sample,
+  mask = masks_breast_sample,
+  img_id = "image_number",
+  cell_id = "cell_number",
+  colour_by = "cell_group",
+  colour = list(cell_group = c(
+    "Distal_T" = "gold2",
+    "Tumoral_T" = "aquamarine2",
+    "Tumor" = "red",
+    "Other" = "grey"
+  )),
+  image_title = list(colour = "white"),
+  scale = TRUE,
+  save_plot = list(filename = "spatialgater/R/publication/images/composite2.tiff")
+)
+
+```
+
+## assemble 2d box + gating 
+
+```{r}
+library(grid)
+
+t_cell_location2 <- 
+magick::image_read("./spatialgater/R/publication/images/composite2.png") |>  
+  as.raster() %>%
+  rasterGrob(interpolate = TRUE) %>% 
+  as_ggplot() 
+
+patchwork::wrap_plots(t_cell_location2, box2, nrow = 1)
+```
+
+
+### one col 
+
+```{r}
+
+plot_files <- c(13, 30, 41, 74, 104)
+max_width <- 814
+max_height <- 758
+
+
+individual_grobs <- lapply(plot_files, function(img_num) {
+  file_path <- here::here("spatialgater/R/publication/images", paste0("plot_", img_num, ".png"))
+  
+  img <- magick::image_read(file_path)
+  img <- magick::image_border(img, geometry = "20x20", color = "white")
+  img <- magick::image_extent(img, paste0(max_width, "x", max_height), gravity = "center", color = "white")
+  
+  as.raster(img) |>
+    rasterGrob(interpolate = TRUE)
+})
+
+
+spatial_column <- cowplot::plot_grid(
+  plotlist = individual_grobs,
+  ncol = 3,
+  rel_heights = rep(1, length(individual_grobs))
+)
+
+
+legend_df <- data.frame(
+  cell_group = factor(c("Distal_T", "Tumoral_T", "Tumor", "Other"), 
+                      levels = c("Distal_T", "Tumoral_T", "Tumor", "Other")),
+  x = 1:4, y = 1:4
+)
+
+legend_plot <- ggplot(legend_df, aes(x = x, y = y, color = cell_group, fill = cell_group)) +
+  geom_point(size = 5) +
+  scale_color_manual(
+    values = c("Distal_T" = "gold2", "Tumoral_T" = "aquamarine2", "Tumor" = "red", "Other" = "grey"),
+    name = "Cell group"
+  ) +
+  scale_fill_manual(
+    values = c("Distal_T" = "gold2", "Tumoral_T" = "aquamarine2", "Tumor" = "red", "Other" = "grey"),
+    name = "Cell group"
+  ) +
+  theme_void() +
+  theme(legend.position = "bottom", legend.title = element_blank())
+
+legend_only <- cowplot::get_legend(legend_plot)
+
+spatial_with_legend <- cowplot::plot_grid(
+  spatial_column,
+  legend_only,
+  ncol = 1,
+  rel_heights = c(1, 0.05)
+)
+
+
+layout <- cowplot::plot_grid(spatial_with_legend, box2, ncol = 2, rel_widths = c(1, 0.7))
+
+layout
+```
+
+```{r}
+pdf(
+  "spatialgater/R/publication/images/figure3.pdf",
+  width = 12,
+  height = 5)
+
+layout
+
+dev.off()
+```
+
+
+# Session info
+
+Data analysis was perfomed with LLM-support using the following models: Mistral Medium, Claude Haiku 4.5, Claude Sonnet 4.6/5.
+
+```{r}
+#| eval: true
+sessionInfo()
 ```

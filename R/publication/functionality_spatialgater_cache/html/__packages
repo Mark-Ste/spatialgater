@@ -27,3 +27,11 @@ forcats
 lubridate
 svglite
 RColorBrewer
+Seqinfo
+ggpubr
+ggtext
+Matrix
+lme4
+lmerTest
+broom.mixed
+gt
