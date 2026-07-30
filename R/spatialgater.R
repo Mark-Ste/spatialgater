@@ -77,7 +77,16 @@ spatialgater <- function(
   if (is.null(cv) || is.null(cv[[color_by]]))
     stop(sprintf("metadata(spe)$color_vectors[['%s']] is missing.", color_by))
 
+  # subset to levels present in data, preserving the user-supplied name order
   color_map <- cv[[color_by]]
+  if (is.null(names(color_map)))
+    stop(sprintf("metadata(spe)$color_vectors[['%s']] must be a named vector (names = levels of %s).",
+                 color_by, color_by))
+  present   <- unique(as.character(spe[[color_by]]))
+  miss_lvls <- setdiff(present, names(color_map))
+  if (length(miss_lvls))
+    stop("color vector missing levels: ", paste(miss_lvls, collapse = ", "))
+  color_map <- color_map[intersect(names(color_map), present)]
   samples   <- unique(spe[[sample_id]])
 
   # Internal env + write-back
@@ -301,7 +310,8 @@ spatialgater <- function(
       df <- filtered_df()
       if (!nrow(df)) return(NULL)
 
-      pal <- colorFactor(palette = unname(color_map), domain = unique(df$clr_val))
+      # exact name lookup
+      pal <- function(v) unname(color_map[as.character(v)])
       xr <- range(df$x, na.rm=TRUE); yr <- range(df$y, na.rm=TRUE)
 
       # build base map and polygon draw toolbar
